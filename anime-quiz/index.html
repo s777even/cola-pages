@@ -60,7 +60,7 @@ i.u{background:var(--red)}i.m{background:#f2c14e}
 .modal{position:fixed;inset:0;background:rgba(42,36,32,.72);z-index:20;display:none;align-items:center;justify-content:center;padding:18px}
 .modal.on{display:flex}
 .modal-in{max-height:100%;overflow:auto;text-align:center;width:100%;max-width:400px}
-.modal img{width:100%;border-radius:10px;border:2px solid var(--ink);display:block}
+.modal img{-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto;width:100%;border-radius:10px;border:2px solid var(--ink);display:block}
 .modal p{color:#fff;font-size:13px;margin:12px 0}
 .modal .btn{margin-top:8px}
 </style>
@@ -82,7 +82,7 @@ i.u{background:var(--red)}i.m{background:#f2c14e}
 </div>
 <div id="result" class="screen hide"></div>
 </div>
-<div class="modal" id="modal"><div class="modal-in"><img id="poster-img" alt="结果海报"><p>长按图片保存，发到朋友圈或小红书</p><a class="btn" id="dl" download="我的动漫角色.png">保存到本地</a><button class="btn alt" id="close">关闭</button></div></div>
+<div class="modal" id="modal"><div class="modal-in"><img id="poster-img" alt="结果海报"><p>长按图片保存，发到朋友圈或小红书</p><button class="btn" id="dl">保存图片</button><button class="btn alt" id="close">关闭</button></div></div>
 <script>
 // 维度：0 感性 1 随性 2 依恋 3 向暗 4 自我 5 内省 6 敏感 7 外放 8 世故 9 野心
 // w 为 {维度序号: 加减分}，正值把该维度往“高”的一端推
@@ -841,9 +841,22 @@ function makePoster(){
   x.textAlign='center';x.fillStyle='#a89d8f';x.font=`500 22px ${F}`;
   x.fillText('你也来测测，最像哪一位？',W/2,H-90);
   x.fillText(location.href.startsWith('http')?location.host:'扫码或搜索「角色鉴定所」',W/2,H-56);
-  const url=cv.toDataURL('image/png');
-  $('poster-img').src=url;$('dl').href=url;$('modal').classList.add('on');
+  cv.toBlob(b=>{
+    window._blob=b;
+    const url=URL.createObjectURL(b);
+    $('poster-img').src=url;$('modal').classList.add('on');
+  },'image/png');
 }
+$('dl').onclick=async()=>{
+  const b=window._blob;if(!b)return;
+  const f=new File([b],'我的动漫角色.png',{type:'image/png'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='我的动漫角色.png';
+  document.body.appendChild(a);a.click();a.remove();
+  alert('如果没有自动保存，请长按上面的图片，选择「保存图片」');
+};
 $('close').onclick=()=>$('modal').classList.remove('on');
 </script>
 </body>
